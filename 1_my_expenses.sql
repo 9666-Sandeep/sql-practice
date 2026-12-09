@@ -65,3 +65,74 @@ FROM expenses
 WHERE category <> 'Rent'
 ORDER BY amount DESC
 LIMIT 5;
+
+-- Step 10: the totals
+SELECT COUNT(*) AS spends,
+       SUM(amount) AS total,
+       MIN(amount) AS smallest,
+       MAX(amount) AS biggest
+FROM expenses;
+
+-- Step 11: total for each category
+SELECT category,
+       COUNT(*) AS spends,
+       SUM(amount) AS total
+FROM expenses
+GROUP BY category
+ORDER BY total DESC;
+
+-- Step 12: total for each month
+SELECT SUBSTR(spent_on, 1, 7) AS month,
+       SUM(amount) AS total
+FROM expenses
+GROUP BY month
+ORDER BY month;
+
+-- Step 13: month and category
+SELECT SUBSTR(spent_on, 1, 7) AS month,
+       category,
+       SUM(amount) AS total
+FROM expenses
+WHERE category IN ('Food', 'Travel')
+GROUP BY month, category
+ORDER BY month, category;
+
+-- Step 14: categories above 2000
+SELECT category, SUM(amount) AS total
+FROM expenses
+GROUP BY category
+HAVING SUM(amount) > 2000
+ORDER BY total DESC;
+
+-- Step 15: percent for each category
+SELECT category,
+       SUM(amount) AS total,
+       ROUND(100.0 * SUM(amount) / (SELECT SUM(amount) FROM expenses), 1) AS percent
+FROM expenses
+GROUP BY category
+ORDER BY total DESC;
+
+-- Step 16a: look before you change
+SELECT * FROM expenses WHERE id = 17;
+
+-- Step 16b: change it
+UPDATE expenses
+SET amount = 2240
+WHERE id = 17;
+
+-- Step 17a: a wrong row, added on purpose
+INSERT INTO expenses (id, spent_on, item, category, amount, paid_by)
+VALUES (21, '2026-11-14', 'Mobile recharge', 'Bills', 299, 'UPI');
+
+-- Step 17b: find the double rows
+SELECT * FROM expenses
+WHERE item = 'Mobile recharge' AND spent_on = '2026-11-14';
+
+-- Step 17c: remove the wrong one
+DELETE FROM expenses
+WHERE id = 21;
+
+-- Step 18: final check
+SELECT COUNT(*) AS spends, SUM(amount) AS total
+FROM expenses;
+
